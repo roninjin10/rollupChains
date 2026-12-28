@@ -1,74 +1,43 @@
-<p align="center"><b></b></p>
-<p align="center">Rollup aware chains objects extending wagmi<b>
-</b></p>
+# @roninjin10/rollupchains • [![CI](https://github.com/roninjin10/rollupChains/actions/workflows/tests.yml/badge.svg)](https://github.com/roninjin10/rollupChains/actions/workflows/tests.yml)
 
-# rollup-chains • [![CI](https://github.com/roninjin10/rollupChains/actions/workflows/tests.yml/badge.svg)](https://github.com/roninjin10/rollupChains/actions/workflows/tests.yml)
-
-A simple drop in replacement for [wagmis existing chain object](https://github.com/wagmi-dev/references/tree/27c9ee2258c5ba75a93db4cfe5f0e6a791e05b80/packages/chains)
-
-The source code is very small just 1 file [src/rollupChains.ts](https://github.com/roninjin10/rollupChains/blob/main/src/rollupChains.ts). But this simple abstraction can really clean up your code significantly if your DAPP is multichain
+Use the chain objects from [`@wagmi/chains`](https://github.com/wagmi-dev/references/tree/27c9ee2258c5ba75a93db4cfe5f0e6a791e05b80/packages/chains)
+with [extra properties](./src/rollupChains.ts) for finding a rollup's L1 and the L2s it supports.
 
 ## Installation
 
-npm
+Choose one command to install the package and its `@wagmi/chains` peer dependency.
 
-```bash
-npm i @roninjin10/rollup-chains
+```sh
+npm install @roninjin10/rollupchains @wagmi/chains
 ```
 
-pnpm
-
-```bash
-pnpm i @roninjin10/rollup-chains
+```sh
+pnpm add @roninjin10/rollupchains @wagmi/chains
 ```
 
-yarn
-
-```bash
-yarn add @roninjin10/rollup-chains
+```sh
+yarn add @roninjin10/rollupchains @wagmi/chains
 ```
 
 ## Usage
 
-[Use just like @wagmi/chains](https://wagmi.sh/core/chains) but with some extra rollup properties
-
 ```typescript
-// import {mainnet, optimism} from 'wagmi/chains'
-import { mainnet, optimism } from "@roninjin10/rollup-chains";
+import { mainnet, optimism } from "@roninjin10/rollupchains";
 
-// the extend wagmi interface
-mainnet.id
-optimism.rpcUrls
-
-// with added rollup specific properties
-mainnet.l1 // returns mainnet
-mainnet.l2 // returns optimism
-optimism.12 // returns optimism
-optimism.l1 // returns mainnet
-optimism.isL2 // returns true
-optimism.isL2 // returns false
+console.log(mainnet.l2s.map(chain => chain.id)); // [10, 8453, 7777777]
+console.log(mainnet.l2s.includes(optimism)); // true
+console.log(optimism.l1.id); // 1
+console.log(mainnet.isL2); // false
+console.log(optimism.isL2); // true
 ```
 
-## Why
-
-Instead of writing bugprone and unergonomic code like this
-
-```typescript
-const currentChainId = connectChain.id
-const l1ChainId = connectedChain.id === 1 ? 1 : connectedChain.id === 10 ? 1 : connectedChain.id === 5 ? 5 : connectedChain.id === 420 ? 5 ...
-```
-
-Or needing to add helper functions simply swap these chains in for wagmi chains to get rollup aware chains!
-
-```typescript
-const currentChainId = connectedChain.id;
-// this will return the l1 chain regardless of if user is connected to testnet, mainnet, l1, or l2
-const l1ChainId = connectedChain.l1.id;
-```
+`mainnet.l2s` contains Optimism, Base and Zora in that order. Both
+`optimism.l1` and `mainnet.l1` point to the original Ethereum mainnet object
+from `@wagmi/chains`. Use `connectedChain.l1.id` to find the L1 chain ID from
+either layer without maintaining a mapping of chain IDs.
 
 ### Author: Will Cory 👨🏻‍💻
 
 <a href="https://twitter.com/fucory">
     <img alt="Twitter" src="https://img.shields.io/twitter/url.svg?label=%40fucory&style=social&url=https%3A%2F%2Ftwitter.com%2Ffucory" />
 </a>
-```
